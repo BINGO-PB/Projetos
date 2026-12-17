@@ -54,58 +54,60 @@ project:
 
   toc:
     - file: content/01_projetos/cover.md
-    - title: Content
+    - title: Ongoing Projects
       children:
-        - title: Projects
+        # - file: content/02_projetos_ongoing/index.md
+        # - title: Bingo Backend
+        #   children:
+        #     - file: content/02_projetos_ongoing/01_bingo_backend/00_index.md
+        #     - pattern: "content/02_projetos_ongoing/01_bingo_backend/*.md"
+        #     - pattern: "content/02_projetos_ongoing/01_bingo_backend/00_meeting_minutes/*.md"
+        #     - pattern: "content/02_projetos_ongoing/01_bingo_backend/01_specifications/*.md"
+        #     - pattern: "content/02_projetos_ongoing/01_bingo_backend/01_specifications/01_literature/*.md"
+        # - title: Uirapuru
+        #   children:
+        #     - file: content/02_projetos_ongoing/02_uirapuru/00_index.md
+        #     - pattern: "content/02_projetos_ongoing/02_uirapuru/*.md"
+        #     - pattern: "content/02_projetos_ongoing/02_uirapuru/DEV_NOTES/*.md"
+        #     - pattern: "content/02_projetos_ongoing/02_uirapuru/MEETINGS_MINUTES/*.md"
+        #     - pattern: "content/02_projetos_ongoing/02_uirapuru/02_minihorn/*.md"
+        #     - pattern: "content/02_projetos_ongoing/02_uirapuru/02_minihorn/*.ipynb"
+        - title: Software Factory
           children:
-            - title: Undergraduate Research
+            - file: content/02_projetos_ongoing/03_software_factory/00_index.md
+            - file: content/02_projetos_ongoing/03_software_factory/01_the_factory.md
+            - title: Software Projects
               children:
-              - title: Digital Signal Processing
-                children:
-                  - pattern: "content/01_projetos/01_undergraduate/01_signals/*.md"
-            - title: Graduate Research
+                - file: content/02_projetos_ongoing/03_software_factory/02_software_projects/index.md
+                - pattern: "content/02_projetos_ongoing/03_software_factory/02_software_projects/*.md"
+            - title: Infrastructure
               children:
-                - pattern: "content/01_projetos/02_graduate/*.md"
-            - title: Research
-              children:
-                - pattern: "content/01_projetos/03_research/*.md"
-            - title: Outreach
-              children:
-                - pattern: "content/01_projetos/04_outreach/*.md"
-            - title: Software
-              children:
-                - pattern: "content/01_projetos/05_coding/*.md"
-        - title: Ongoing Projects
-          children:
-            - title: Uirapuru2025 - First Light
-              children:
-                - pattern: "content/02_projetos_ongoing/01_UIRAPURU2025/*.md"
-            - title: Mnicorneta
-              children:
-                - pattern: "content/02_projetos_ongoing/02_MINIHORN2025/*.md"
-            - title: SKARAB
-              children:
-              - title: Project
-                children:
-                - pattern: "content/02_projetos_ongoing/03_SKARAB/*.md"
-              - title: Specifications
-                children:
-                  - pattern: "content/02_projetos_ongoing/03_SKARAB/01_specifications/*.md"
-              - title: Literature Review
-                children:
-                - pattern: "content/02_projetos_ongoing/03_SKARAB/01_specifications/01_literature/*.md"
-            - title: Publications
-              children:
-              - pattern: "content/02_projetos_ongoing/05_PUBLICATIONS/*.md"
-            - title: BINGO-01 DEVOPS
-              children:
-                  - pattern: "content/02_projetos_ongoing/06_DEVOPS/*.md"
-            - title: ESTRUTURAL
-              children:
-                  - pattern: "content/02_projetos_ongoing/07_STRUCTURES/*.md"
-            # - title: White Paper
-            #   children:
-            #   - pattern: "content/02_projetos_ongoing/04_WHITE_PAPER/*.md"
+                - file: content/02_projetos_ongoing/03_software_factory/03_infrastructure/00_index.md
+                - title: DevOps
+                  children:
+                    - file: content/02_projetos_ongoing/03_software_factory/03_infrastructure/01_devops/00_index.md
+                    - pattern: "content/02_projetos_ongoing/03_software_factory/03_infrastructure/01_devops/*.md"
+                - file: content/02_projetos_ongoing/03_software_factory/03_infrastructure/02_database.md
+                - file: content/02_projetos_ongoing/03_software_factory/03_infrastructure/03_control_automation.md
+        # - title: Ongoing Articles
+        #   children:
+        #     - file: content/02_projetos_ongoing/04_ongoing_articles/00_index.md
+        #     - pattern: "content/02_projetos_ongoing/04_ongoing_articles/01_white_paper/*.md"
+        #     - pattern: "content/02_projetos_ongoing/04_ongoing_articles/02_publications/*.md"
+        #     - pattern: "content/02_projetos_ongoing/04_ongoing_articles/03_structures/*.md"
+    # ==========================================================================
+    # Projects (legado): mantido compilado, mas oculto do índice (hidden).
+    # ==========================================================================
+    - pattern: "content/01_projetos/01_undergraduate/01_signals/*.md"
+      hidden: true
+    - pattern: "content/01_projetos/02_graduate/*.md"
+      hidden: true
+    - pattern: "content/01_projetos/03_research/*.md"
+      hidden: true
+    - pattern: "content/01_projetos/04_outreach/*.md"
+      hidden: true
+    - pattern: "content/01_projetos/05_coding/*.md"
+      hidden: true
 
 
 
@@ -116,7 +118,7 @@ site:
   #   - lbarosi.curve.space
   options:
     folders: true
-    maxdepth: 2
+    maxdepth: 4
     style: _static/custom.css
     #   favicon: favicon.ico
     logo: content/00_images/bingo_logo.png

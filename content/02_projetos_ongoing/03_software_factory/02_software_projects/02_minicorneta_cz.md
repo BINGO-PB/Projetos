@@ -69,8 +69,7 @@ teste**, lint e formatação limpos e validação de ponta a ponta contra hardwa
 real (60 s a 2,4 MS/s, 288 MB de UDP, **0 pacotes perdidos**).
 
 Nível **v1.0** — maduro para o escopo proposto. A ressalva honesta é que a
-campanha de hardware em campo ainda não foi encerrada, e o diretório não tem
-remoto git configurado neste clone.
+campanha de hardware em campo ainda não foi encerrada.
 
 ## Arquitetura
 
@@ -91,3 +90,94 @@ flowchart LR
     REC --> CAT[("ObservationCatalog - catalog.json")]
     CAT --> AN
 ```
+
+## Licença e repositório
+
+Licença **MIT** (`LICENSE` e `pyproject.toml`). Repositório público
+[`BINGO-PB/rfstream`](https://github.com/BINGO-PB/rfstream) (branch padrão
+`main`), com `CITATION.cff` e CI. Ficha completa em
+[Software Projects](index.md#rfstream-minicorneta).
+
+## UML de alto nível
+
+```mermaid
+classDiagram
+    class StreamBlock {
+        +ndarray samples
+        +int sample_index
+        +float sample_rate
+        +float center_frequency
+        +int lost_packets
+    }
+    class RFStream {
+        <<abstract>>
+        +start()
+        +stop()
+        +read(nsamples) StreamBlock
+    }
+    class Processor {
+        <<protocol>>
+        +process(block, metadata)
+    }
+    class RFClient {
+        +connect()
+        +configure(settings)
+        +observe(duration, processor)
+    }
+    class ObservationService {
+        +configure()
+        +start()
+        +stop()
+        +status()
+    }
+    class Observation {
+        +ObservationMetadata metadata
+        +read(n)
+    }
+    class ObservationCatalog {
+        +register(name, observation)
+        +spectrum(name)
+    }
+    class Recorder
+    class Spectrometer
+    class GNURadioProcessor
+    class HDF5SpectrumWriter
+    class UdpStream
+    class FakeStream
+    class FileStream
+    class UHDBackend
+    RFClient --> RFStream
+    RFClient --> ObservationService
+    RFStream <|-- UdpStream
+    RFStream <|-- FakeStream
+    RFStream <|-- FileStream
+    RFStream <|-- UHDBackend
+    RFStream --> StreamBlock
+    Spectrometer ..|> Processor
+    GNURadioProcessor ..|> Processor
+    Recorder ..|> Processor
+    Recorder --> Observation
+    ObservationCatalog --> Observation
+    Spectrometer --> HDF5SpectrumWriter
+    GNURadioProcessor --> HDF5SpectrumWriter
+```
+
+## Casos de uso
+
+| Ator | Caso de uso principal | Saída |
+|---|---|---|
+| Operador / cientista | Registrar observação | `.cu8` + sidecar JSON com perda de pacotes |
+| Operador | Catalogar/recuperar medições | `catalog.json` e espectro por nome |
+| Operador | Calibrar hot/cold | resultado em temperatura (K) |
+| Cientista | Processar espectro/waterfall | dataset `xarray` ou HDF5 via GNU Radio |
+| Cientista | Analisar banda e HI 21 cm | baseline, picos, largura de banda, LSRK |
+| Desenvolvedor | Operar sem hardware | `fake://`, `rfstream-fakeserver` e `make flow-check` |
+| Operador de campo | Descobrir fonte RF | fonte selecionada/diagnosticada |
+| Equipe | Validar campanha de campo | 60 s a 2,4 MS/s sem perda |
+
+*Fluxo:* selecionar fonte, configurar taxa/frequência, iniciar stream, ler
+`StreamBlock`s e entregar ao processador, fechando sidecar/catálogo.
+*Exceções:* lacunas de sequência incrementam `lost_packets`; sem hardware
+usa-se fonte fake; UHD exige bindings próprios; a campanha de campo ainda
+é pendência. *Sucesso:* observação reproduzível e análise espectral
+consistente.

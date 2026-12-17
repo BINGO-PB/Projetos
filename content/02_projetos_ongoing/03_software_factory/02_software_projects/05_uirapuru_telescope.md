@@ -97,3 +97,116 @@ flowchart LR
     PIPE -.->|"payload + resultado JSON"| CTRL
     ACQ -.->|"camada py2.7 de campo"| SKARAB
 ```
+
+## Licença e repositório
+
+Licença **MIT** (com ressalva para material de terceiros no `LICENSE` e em
+`NOTICE.md`). Repositório público
+[`BINGO-PB/uirapuru`](https://github.com/BINGO-PB/uirapuru) (branch padrão
+`main`), com CI. Ficha completa em
+[Software Projects](index.md#uirapurutelescope).
+
+## UML de alto nível
+
+```mermaid
+classDiagram
+    class ObservationRequest {
+        +str target
+        +str schedule
+        +dict parameters
+    }
+    class Scheduler {
+        +schedule()
+        +cancel()
+    }
+    class ControlStack {
+        +start()
+        +stop()
+        +status()
+    }
+    class Orchestrator {
+        +run(request)
+        +stop()
+    }
+    class SkarabController {
+        <<port>>
+        +configure()
+        +start_spead()
+        +stop()
+    }
+    class FrameSource {
+        <<port>>
+        +read_frames()
+    }
+    class StreamServer {
+        <<port>>
+        +serve(frame)
+    }
+    class StreamReceiverPort {
+        <<port>>
+        +receive_frames()
+    }
+    class SdhdfSinkPort {
+        <<port>>
+        +append(spectrum, timestamp)
+        +close()
+    }
+    class RunRegistrarPort {
+        <<port>>
+        +register_run(run)
+        +register_product(product)
+    }
+    class AcquisitionFlow {
+        +run()
+    }
+    class SpeadFrameSource
+    class BramFrameSource
+    class UdpStreamReceiver
+    class UnixStreamReceiver
+    class SdhdfRecordSink
+    class CatalogRunRegistrar
+    class UirapuruCatalog {
+        +sites()
+        +facilities()
+        +projects()
+        +runs()
+        +products()
+        +provenance()
+    }
+    Orchestrator --> ControlStack
+    Orchestrator --> StreamReceiverPort
+    Orchestrator --> SdhdfSinkPort
+    ControlStack --> Scheduler
+    ControlStack --> SkarabController
+    AcquisitionFlow --> FrameSource
+    AcquisitionFlow --> StreamServer
+    SpeadFrameSource ..|> FrameSource
+    BramFrameSource ..|> FrameSource
+    UdpStreamReceiver ..|> StreamReceiverPort
+    UnixStreamReceiver ..|> StreamReceiverPort
+    SdhdfRecordSink ..|> SdhdfSinkPort
+    CatalogRunRegistrar ..|> RunRegistrarPort
+    CatalogRunRegistrar --> UirapuruCatalog
+    SdhdfRecordSink --> RunRegistrarPort
+```
+
+## Casos de uso
+
+| Ator | Caso de uso principal | Saída |
+|---|---|---|
+| Operador de campo | Inspecionar/documentar SKARAB | versões e mapa de registradores do `.fpg` |
+| Operador de campo | Configurar pipeline e emitir SPEAD | placa configurada e stream ativo |
+| Operador de campo | Executar sessão (`make session`) | relatório `sessao_<UTC>.json` |
+| Operador / cientista | Adquirir dados (`uirapuru_acquire`) | frames recebidos (ou simulados) |
+| Operador / cientista | Gravar SDHDF (`uirapuru_record`) | produto SDHDF com proveniência |
+| Operador | Orquestrar observação | controle, aquisição e gravação em ordem segura |
+| Administrador / cientista | Catalogar e consultar runs/produtos | registros PostgreSQL com hashes |
+| Suporte | Verificar catálogo/produtos | inconsistências conferidas |
+
+*Fluxo:* requisição → agendamento → gravação sobe → controle configura e
+inicia SKARAB → aquisição recebe SPEAD/BRAM → gravação SDHDF incremental →
+catálogo registra run/produto/hashes → relatório de sessão. *Exceções:*
+falha de rede/stream encerra de forma consistente e registra estado;
+ambiente py2.7 sem `progska` precisa correção; `--simulate` valida sem
+hardware. *Sucesso:* SDHDF válido, proveniência registrada e sessão
+documentada.

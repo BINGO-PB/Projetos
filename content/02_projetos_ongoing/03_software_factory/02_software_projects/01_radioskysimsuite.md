@@ -112,3 +112,95 @@ flowchart TB
     CORE --> DB
     SIM --> FILES
 ```
+
+## Licença e repositório
+
+Licença **MIT**. Repositório público
+[`BINGO-PB/RadioSkySimSuite`](https://github.com/BINGO-PB/RadioSkySimSuite)
+(branch padrão `main`), com 9 submódulos públicos na organização
+(`BINGO-PB/radioskysims-*` e `BINGO-PB/GNSStools4Astro`), todos com
+`LICENSE` MIT. A ficha completa (licença, público, contratos, riscos, UML e
+casos de uso) está em [Software Projects](index.md#radioskysimsuite).
+
+## UML de alto nível
+
+```mermaid
+classDiagram
+    class SimulationContext {
+        +RadiotelescopeSpec telescope
+        +TimeRange time_range
+        +FrequencyRange frequency_range
+        +list sources
+    }
+    class SimulationOrchestrator {
+        +run(context)
+        +save_result(result)
+        +load_result(id)
+    }
+    class SimulationResult {
+        +Dataset tod
+        +dict metadata
+    }
+    class Beam {
+        +BeamProperties properties()
+        +evaluate(freq, angle)
+    }
+    class Radiotelescope {
+        +list antennas
+        +Observer observer
+    }
+    class SignalSource {
+        <<protocol>>
+        +signal(time, frequency)
+    }
+    class Satellite
+    class RadioSource
+    class SatelliteManager {
+        +create_from_constellations(names)
+        +build(time_range, freq_range)
+    }
+    class SkyMapManager {
+        +generate(factory)
+        +analyze(dataset)
+        +persist(handle)
+    }
+    class Waterfall
+    class VisualizerPort {
+        <<interface>>
+        +plot(data, metadata)
+    }
+    class PanelVisualizer
+    class Database
+    SimulationOrchestrator --> SimulationContext
+    SimulationOrchestrator --> SimulationResult
+    SimulationOrchestrator --> SignalSource
+    SimulationContext --> Radiotelescope
+    SimulationContext --> Beam
+    Satellite ..|> SignalSource
+    RadioSource ..|> SignalSource
+    SatelliteManager --> Satellite
+    SkyMapManager --> SimulationResult
+    SimulationResult --> Waterfall
+    Waterfall --> VisualizerPort
+    PanelVisualizer ..|> VisualizerPort
+    SimulationOrchestrator --> Database
+```
+
+## Casos de uso
+
+| Ator | Caso de uso principal | Saída |
+|---|---|---|
+| Cientista / operador | Configurar telescópio, feixe, tempo e frequência | `SimulationContext` validado |
+| Cientista | Executar simulação de TOD em batches | dataset TOD com eventos e metadados |
+| Cientista | Gerar/analisar mapa HEALPix | mapa e estatísticas com cache |
+| Instrumentista | Carregar/avaliar feixe | FWHM, directividade e resposta |
+| Cientista | Simular satélites por TLE/RINEX e fontes/catálogos | fontes de sinal disponíveis para a síntese |
+| Cientista | Visualizar waterfall/mapas/TOD | painéis e notebooks interativos |
+| Administrador / operador | Persistir e executar jobs em lote | resultados no PostgreSQL, arquivos e status de jobs |
+
+*Fluxo:* montar o contexto de observação, executar o orquestrador com
+processamento lazy/em batches, gerar TOD/mapas, persistir e visualizar.
+*Exceções:* TAP/SpaceTrack/RINEX indisponíveis devem usar cache ou falhar de
+forma explícita; memória é controlada por batches/Dask; violações de camada
+estão na dívida técnica das frentes F1/F2/F3. *Sucesso:* simulação
+reproduzível, com metadados e visualização coerente.

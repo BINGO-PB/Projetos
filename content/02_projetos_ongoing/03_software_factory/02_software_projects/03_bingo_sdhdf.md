@@ -102,3 +102,100 @@ flowchart TB
     FILESW --> GUI
     SCHEMA --> WHEEL
 ```
+
+## Licença e repositório
+
+Licença **BSD-3-Clause** (exceção explícita à política padrão GPL-3 de
+`agents.md`, registrada no repositório e no `CITATION.cff`). Repositório
+público [`BINGO-PB/BINGO_SDHDF`](https://github.com/BINGO-PB/BINGO_SDHDF)
+(branch padrão `main`), com CI. Ficha completa em
+[Software Projects](index.md#bingo-sdhdf).
+
+## UML de alto nível
+
+```mermaid
+classDiagram
+    class SdhdfSchema {
+        +GroupSchema root
+        +DatasetSchema datasets
+        +str variant
+    }
+    class SdhdfDocument {
+        +GroupNode root
+        +dict metadata
+        +list history
+        +dict software_versions
+    }
+    class LazyDataset {
+        +tuple shape
+        +str dtype
+        +materialize()
+    }
+    class SchemaRepositoryPort {
+        <<interface>>
+        +load(name) SdhdfSchema
+    }
+    class StorageReaderPort {
+        <<interface>>
+        +open(path)
+        +read_dataset(path)
+    }
+    class StorageWriterPort {
+        <<interface>>
+        +create(path, document)
+        +write(document)
+    }
+    class StorageAppenderPort {
+        <<interface>>
+        +append_waterfall(data, timestamps)
+        +append_table_rows(table, rows)
+        +set_table_field(table, field, value)
+    }
+    class HistoryRecorderPort {
+        <<interface>>
+        +record_history(entry)
+    }
+    class JsonSchemaRepository
+    class Hdf5Reader
+    class Hdf5Writer
+    class Hdf5Appender
+    class NetcdfExporter
+    class HistoryRecorder
+    class SdhdfBuilder
+    class ValidationReport
+    class RepairReport
+    class CatalogApp
+    JsonSchemaRepository ..|> SchemaRepositoryPort
+    Hdf5Reader ..|> StorageReaderPort
+    Hdf5Writer ..|> StorageWriterPort
+    Hdf5Appender ..|> StorageAppenderPort
+    HistoryRecorder ..|> HistoryRecorderPort
+    SdhdfDocument --> SdhdfSchema
+    SdhdfDocument --> LazyDataset
+    SdhdfBuilder --> SdhdfDocument
+    SdhdfBuilder --> SdhdfSchema
+    HistoryRecorder --> StorageAppenderPort
+    NetcdfExporter --> SdhdfDocument
+    CatalogApp --> ValidationReport
+    CatalogApp --> RepairReport
+```
+
+## Casos de uso
+
+| Ator | Caso de uso principal | Saída |
+|---|---|---|
+| Engenheiro de aquisição | Criar arquivo a partir da pasta da observação | `.hdf` com metadados e hashes |
+| Validador / cientista | Validar contra schema | `ValidationReport` |
+| Cientista | Ler/inspecionar waterfall e proveniência | dados lazy/eager e histórico |
+| Aquisição | Anexar integrações e histórico incrementalmente | arquivo cresce sem reescrita completa |
+| Analista | Exportar netCDF4 | arquivo interoperável |
+| Administrador | Catalogar/consultar via GUI/API | registros no PostgreSQL e `/api/v1` |
+| Operador | Reparar arquivo interrompido | layout reconstruído/status regularizado |
+| Sistema legado | Interoperar via `sdhdf_27` | arquivo compatível Python 2.7/3.x |
+
+*Fluxo:* criar documento a partir do schema e metadados, anexar integrações
+atualizando tempo/contagem/`history`, finalizar com `UTC_END`/status.
+*Exceções:* arquivo contíguo antigo não aceita append e requer
+`repair --rebuild-layout`; eixo de tempo inconsistente é rejeitado; sessão
+interrompida não tem finalização válida. *Sucesso:* produto validável e
+rastreável nas duas linhas.
